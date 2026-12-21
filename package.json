@@ -1,6 +1,6 @@
 {
   "name": "memo-invoice-tracker",
-  "version": "0.1.0-incomplete",
+  "version": "1.0.0",
   "description": "Merchant invoice tracker matching Stellar Horizon payment memos",
   "main": "server.js",
   "scripts": {

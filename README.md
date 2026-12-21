@@ -1,35 +1,30 @@
-# 02. Memo Invoice Tracker
+# Memo Invoice Tracker
 
-> **Status:** Incomplete / Starter Project (Intentional TODOs for developers to complete)  
-> **Network:** Stellar Testnet (`https://horizon-testnet.stellar.org`)  
-> **Faucet:** `https://friendbot.stellar.org?addr=<PUBLIC_KEY>`
+A merchant invoicing service for **Stellar Testnet** that creates XLM payment invoices with unique text memos, stores them persistently on disk, and verifies settlement by inspecting matching transaction operations on Horizon.
 
-## Overview
-Merchant invoicing backend that generates Stellar payment instructions with memos and verifies settlement on Horizon Testnet.
+## Features
+- Validates recipient Stellar Ed25519 public keys and positive invoice amounts
+- Enforces Stellar's 28 UTF-8 byte limit for `MEMO_TEXT` and prevents duplicate memos per recipient
+- Verifies exact on-chain payment operations (`type === "payment"`, `asset_type === "native"`, recipient match, and `amount >= inv.amountXLM`)
+- Persists all invoices in `invoices.json`
+- Web UI with an invoice list and one-click **Verify** button
 
 ## Project Structure
-- `server.js`
-- `public/index.html`
-- `package.json`
+- `server.js` — Express API server and Horizon verification logic
+- `public/index.html` — Web dashboard to create, view, and verify invoices
+- `package.json` — Project dependencies and scripts
 
 ## Setup & Run
 ```bash
 npm install
 npm start
 ```
+Open `http://localhost:3102` in your browser.
 
-## Incomplete Parts / Known Issues (Developer Tasks)
-Please inspect the codebase and resolve the following items to complete this project:
+## API Endpoints
+- `POST /api/invoices` — Body: `{ "recipient": "G...", "amountXLM": 10, "memo": "OPTIONAL" }`
+- `GET /api/invoices` — List all saved invoices
+- `POST /api/invoices/:id/verify` — Check Horizon Testnet for a matching payment transaction
 
-1. **Validate memo length & asset** — `server.js`
-   - Ensure `MEMO_TEXT` is <= 28 UTF-8 bytes and handle duplicate memo collisions.
-2. **Verify exact payment amount & asset type** — `server.js`
-   - In `/api/invoices/:id/verify`, fetch the matched transaction’s operations and verify `to === inv.recipient`, `asset_type === "native"`, and `amount >= inv.amountXLM`.
-3. **Add JSON persistence** — `server.js`
-   - Store `invoices` on disk instead of an in-memory array.
-4. **Add invoice list & Verify button to UI** — `public/index.html`
-   - Render all invoices with a button calling `POST /api/invoices/:id/verify`.
-
-## Optional Stretch Goals
-- Add expiration window for unpaid invoices
-- Support USDC/custom asset invoices
+## Network
+- **Horizon:** `https://horizon-testnet.stellar.org`
